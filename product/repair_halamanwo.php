@@ -70,19 +70,19 @@ require_access($koneksi, array(), array(3));
                                             </div>                  
                                             <div class="wo-table-wrapper">
                                             <div class="btn-group wo-year-filter wo-toolbar-year-filter">
-                                                <button type="button" class="btn btn-primary"><?php echo $tahun; ?></button>
+                                                <button type="button" class="btn btn-primary wo-year-filter-label"><?php echo $tahun; ?></button>
                                                 <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
                                                     <span class="caret"></span>
                                                     <span class="sr-only">Toggle Dropdown</span>
                                                 </button>
                                                 <ul class="dropdown-menu" role="menu">
-                                                  <li><a href="repair_halamanwo.php?year=<?php echo $tahunini;?><?php echo $locParam; ?>"><?php echo $tahunini; ?></a>
+                                                  <li><a href="repair_halamanwo.php?year=<?php echo $tahunini;?><?php echo $locParam; ?>" data-wo-year="<?php echo $tahunini; ?>"><?php echo $tahunini; ?></a>
                                                   </li>
-                                                  <li><a href="repair_halamanwo.php?year=<?php echo $tahunini-1;?><?php echo $locParam; ?>"><?php echo $tahunini-1; ?></a>
+                                                  <li><a href="repair_halamanwo.php?year=<?php echo $tahunini-1;?><?php echo $locParam; ?>" data-wo-year="<?php echo $tahunini-1; ?>"><?php echo $tahunini-1; ?></a>
                                                   </li>
-                                                  <li><a href="repair_halamanwo.php?year=<?php echo $tahunini-2;?><?php echo $locParam; ?>"><?php echo $tahunini-2; ?></a>
+                                                  <li><a href="repair_halamanwo.php?year=<?php echo $tahunini-2;?><?php echo $locParam; ?>" data-wo-year="<?php echo $tahunini-2; ?>"><?php echo $tahunini-2; ?></a>
                                                   </li>
-                                                  <li><a href="repair_halamanwo.php?year=<?php echo $tahunini-3;?><?php echo $locParam; ?>"><?php echo $tahunini-3; ?></a>
+                                                  <li><a href="repair_halamanwo.php?year=<?php echo $tahunini-3;?><?php echo $locParam; ?>" data-wo-year="<?php echo $tahunini-3; ?>"><?php echo $tahunini-3; ?></a>
                                                   </li>
                                                 </ul>
                                             </div>
@@ -111,315 +111,45 @@ require_access($koneksi, array(), array(3));
                                                       <th class="wo-action-col">Action</th>
                                                     </tr>
                                                  </thead>
-                                                <tbody>
-                            <?php 
-                            
-                            $perintah = mysqli_query($koneksi3, "SELECT wo,job,date
-                                                                FROM job
-                                                                WHERE job='Painting' OR job='painting' ");
-                            $finish = array();
-                            while ($data = mysqli_fetch_array($perintah)) {
-                                $finish[$data['wo']]=$data['date'];
-                            }
-                            
-                            if ($loc === '') {
-                                $perintah = mysqli_query($koneksi3, "
-                                    SELECT *
-                                    FROM work_order a
-                                    WHERE a.received_date LIKE '$tahun%'
-                                ");
-                            } else {
-                                $perintah = mysqli_query($koneksi3, "
-                                    SELECT *
-                                    FROM work_order a
-                                    WHERE a.received_date LIKE '$tahun%'
-                                    AND a.store_loc = '".mysqli_real_escape_string($koneksi3, $loc)."'
-                                ");
-                            }
-                            $no=1;
-                            $modals = "";
-                        
-                            while ($data = mysqli_fetch_array($perintah)) { 
-                              $bast=$data['bast'];
-                              $status=$data['status'];
-                              $jobtype=$data['job_type'];
-                              $tiretype=$data['type'];
-                              $id_wo = $data['id_wo'];
-                              $statusClass = strtolower(preg_replace('/[^a-z0-9]+/i', '-', $status));
-                              $statusClass = trim($statusClass, '-');
-                              $rowStatusClass = 'wo-row-status-' . $statusClass;
-                              $detailAction = 'none';
-                              if ($status == 'Complete') {
-                                $detailAction = 'complete';
-                              } elseif ($status == 'Progress') {
-                                $detailAction = 'progress';
-                              }
-                              $detailWorkOrder = htmlspecialchars($data['wo'] ?? '', ENT_QUOTES, 'UTF-8');
-                              $detailSize = htmlspecialchars($data['size'] ?? '', ENT_QUOTES, 'UTF-8');
-                              $detailSn = htmlspecialchars($data['tire_sn'] ?? '', ENT_QUOTES, 'UTF-8');
-                              $detailInjury = htmlspecialchars($data['injury'] ?? '', ENT_QUOTES, 'UTF-8');
-                              $detailJob = htmlspecialchars($data['job_type'] ?? '', ENT_QUOTES, 'UTF-8');
-                              $detailType = htmlspecialchars($tiretype ?? '', ENT_QUOTES, 'UTF-8');
-                              $detailCustomer = htmlspecialchars($data['customer'] ?? '', ENT_QUOTES, 'UTF-8');
-                              $detailSite = htmlspecialchars($data['site'] ?? '', ENT_QUOTES, 'UTF-8');
-                              $detailReceivedDate = htmlspecialchars($data['received_date'] ?? '', ENT_QUOTES, 'UTF-8');
-                              $detailInspectDate = htmlspecialchars($data['inspect_date'] ?? '', ENT_QUOTES, 'UTF-8');
-                              $detailWoDate = htmlspecialchars($data['wo_date'] ?? '', ENT_QUOTES, 'UTF-8');
-                              $detailFinishDate = htmlspecialchars($finish[$data['id_wo']] ?? '-', ENT_QUOTES, 'UTF-8');
-                              $detailInvoice = htmlspecialchars($data['invoice'] ?? '', ENT_QUOTES, 'UTF-8');
-                              $detailInvoiceDate = htmlspecialchars($data['invoice_date'] ?? '', ENT_QUOTES, 'UTF-8');
-                              $detailRepairLoc = htmlspecialchars($data['store_loc'] ?? '', ENT_QUOTES, 'UTF-8');
-                              $detailCreateBy = htmlspecialchars($data['createby'] ?? '', ENT_QUOTES, 'UTF-8');
-                              $detailStatus = htmlspecialchars($status ?? '', ENT_QUOTES, 'UTF-8');
-                              $detailStatusClass = htmlspecialchars($statusClass, ENT_QUOTES, 'UTF-8');
-                              $detailId = htmlspecialchars($id_wo, ENT_QUOTES, 'UTF-8');
-                              $detailPdfFileParts = array(
-                                $data['wo'] ?? '',
-                                $data['tire_sn'] ?? '',
-                                $data['customer'] ?? '',
-                                $data['site'] ?? ''
-                              );
-                              $detailPdfFileParts = array_map(function($value) {
-                                $value = preg_replace('/\s+/', ' ', trim((string) $value));
-                                return preg_replace('/[\/\\\\:*?"<>|]/', '', $value);
-                              }, $detailPdfFileParts);
-                              $detailPdfFileParts = array_filter($detailPdfFileParts, function($value) {
-                                return $value !== '';
-                              });
-                              $detailPdfFilename = implode('-', $detailPdfFileParts);
-                              if ($detailPdfFilename === '') {
-                                $detailPdfFilename = 'Repair Jobcard';
-                              }
-                              $detailPdfFilename .= '.pdf';
-                              $detailPdfUrl = 'repair_jobcard_pdf.php/' . rawurlencode($detailPdfFilename) . '?id=' . urlencode($id_wo);
-                              $detailPdfUrlAttr = htmlspecialchars($detailPdfUrl, ENT_QUOTES, 'UTF-8');
-                              $detailAttributes = 'data-detail-id="'.$detailId.'"'
-                                . ' data-detail-work-order="'.$detailWorkOrder.'"'
-                                . ' data-detail-size="'.$detailSize.'"'
-                                . ' data-detail-sn="'.$detailSn.'"'
-                                . ' data-detail-injury="'.$detailInjury.'"'
-                                . ' data-detail-job="'.$detailJob.'"'
-                                . ' data-detail-type="'.$detailType.'"'
-                                . ' data-detail-customer="'.$detailCustomer.'"'
-                                . ' data-detail-site="'.$detailSite.'"'
-                                . ' data-detail-received-date="'.$detailReceivedDate.'"'
-                                . ' data-detail-inspect-date="'.$detailInspectDate.'"'
-                                . ' data-detail-wo-date="'.$detailWoDate.'"'
-                                . ' data-detail-finish-date="'.$detailFinishDate.'"'
-                                . ' data-detail-invoice="'.$detailInvoice.'"'
-                                . ' data-detail-invoice-date="'.$detailInvoiceDate.'"'
-                                . ' data-detail-repair-loc="'.$detailRepairLoc.'"'
-                                . ' data-detail-create-by="'.$detailCreateBy.'"'
-                                . ' data-detail-status="'.$detailStatus.'"'
-                                . ' data-detail-status-class="'.$detailStatusClass.'"'
-                                . ' data-detail-pdf-url="'.$detailPdfUrlAttr.'"'
-                                . ' data-detail-action="'.$detailAction.'"';
-                              
-                              // Collect modals
-                              $modals .= '
-                            <div class="modal fade" id="editModal'.$id_wo.'" tabindex="-1" role="dialog" aria-labelledby="editModalLabel'.$id_wo.'" aria-hidden="true">
-                              <div class="modal-dialog" role="document">
-                                <div class="modal-content">
-                                  <form action="repair_updatewo.php" method="POST">
-                                    <div class="modal-body">
-                                      <input type="hidden" name="idwo" value="'.$id_wo.'">
-                                      <input type="hidden" name="status" value="'.$status.'">
-                                      <div class="form-group">
-                                        <label for="wo">Work Order</label>
-                                        <input type="text" class="form-control" name="wo" value="'.$data['wo'].'" required>
-                                      </div>
-                                      <div class="form-group">
-                                        <label for="wo_date">Date</label>
-                                        <input type="date" class="form-control" name="date" value="'.$data['wo_date'].'" required>
-                                      </div>
-                                      <div class="form-group">
-                                        <label for="inv">Invoice</label>
-                                        <input type="text" class="form-control" name="inv" value="'.$data['invoice'].'">
-                                      </div>  
-                                      <div class="form-group">
-                                        <label for="invdate">Invoice Date</label>
-                                        <input type="date" class="form-control" name="invdate" value="'.$data['invoice_date'].'">
-                                      </div>
-                                    </div>
-                                    <div class="modal-footer">
-                                      <button type="submit" class="btn btn-success">Simpan</button>
-                                      <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
-                                    </div>
-                                  </form>
-                                </div>
-                              </div>
-                            </div>';
-
-                              if($status=='w/ work_order'){?>
-                                <tr class="wo-data-row wo-row-waiting <?php echo $rowStatusClass; ?>">
-                                        <td class="wo-expand-cell"></td>
-                                        <td><?php echo $no; ?></td>
-                                        <td>
-                                            <input
-                                                type="text"
-                                                class="wo-inline-input"
-                                                name="wo"
-                                                value="<?php echo $data['wo']; ?>"
-                                                form="wo-update-form-<?php echo $data['id_wo']; ?>"
-                                                required
-                                            >
-                                        </td>
-                                        <td>
-                                            <input
-                                                type="date"
-                                                class="wo-inline-input"
-                                                name="date"
-                                                value="<?php echo $data['wo_date']; ?>"
-                                                max="<?php echo date('Y-m-d'); ?>"
-                                                form="wo-update-form-<?php echo $data['id_wo']; ?>"
-                                                required
-                                            >
-                                        </td>
-                                        <td><?php echo $data['tire_sn']; ?></td>
-                                        <td><?php echo $data['injury']; ?></td>
-                                        <td><span class="wo-job-badge wo-job-<?php echo $statusClass; ?>"><?php echo htmlspecialchars($data['job_type']); ?></span></td>
-                                        <td><span class="wo-status-badge wo-status-<?php echo $statusClass; ?>"><?php echo $data['status']; ?></span></td>
-                                        <td><?php echo $data['customer']; ?></td>
-                                        <td><?php echo $data['site']; ?></td>
-                                        <td><?php echo $data['received_date']; ?></td>
-                                        <td><?php echo $data['inspect_date']; ?></td>
-                                        <td><?php echo $data['size']; ?></td>
-                                        <td><?php echo $finish[$data['id_wo']] ?? '-'; ?></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td><?php echo $data['store_loc']; ?></td>
-                                        <td><?php echo $data['createby']; ?></td>
-                                        <td><?php echo $tiretype; ?></td>
-                                        <td class="wo-action-cell">
-                                            <form id="wo-update-form-<?php echo $data['id_wo']; ?>" method="POST" action="repair_updatewo.php">
-                                                <input type="hidden" name="name" value="<?php echo $name; ?>">
-                                                <input type="hidden" name="idwo" value="<?php echo $data['id_wo']; ?>">
-                                                <input type="hidden" name="status" value="Progress">
-                                            </form>
-                                            <button type="submit" class="btn btn-sm btn-primary" form="wo-update-form-<?php echo $data['id_wo']; ?>">
-                                                <i class="fa fa-save"></i> Save
-                                            </button>
-                                        </td>
-                                </tr>
-                                  <?php
-                              }
-                              elseif ($status=='Complete'){?>  
-                                <tr class="wo-data-row <?php echo $rowStatusClass; ?>"
-                                    <?php echo $detailAttributes; ?>>
-                                        <td class="wo-expand-cell">
-                                            <button type="button" class="wo-expand-toggle" aria-expanded="false" title="Tampilkan detail">+</button>
-                                        </td>
-                                        <td><?php echo $no; ?></td>
-                                        <td>
-                                            <?php echo $data['wo'];?>
-                                        </td>
-                                        <td><?php echo $data['wo_date']; ?></td>
-                                        <td><?php echo $data['tire_sn']; ?></td>
-                                        <td><?php echo $data['injury']; ?></td>
-                                        <td><span class="wo-job-badge wo-job-<?php echo $statusClass; ?>"><?php echo htmlspecialchars($data['job_type']); ?></span></td>
-                                        <td><span class="wo-status-badge wo-status-<?php echo $statusClass; ?>"><?php echo $data['status']; ?></span></td>
-                                        <td><?php echo $data['customer']; ?></td>
-                                        <td><?php echo $data['site']; ?></td>
-                                        <td><?php echo $data['received_date']; ?></td>
-                                        <td><?php echo $data['inspect_date']; ?></td>
-                                        <td><?php echo $data['size']; ?></td>
-                                        <td><?php echo $finish[$data['id_wo']] ?? '-'; ?></td>
-                                        <td><?php echo $data['invoice']; ?></td>
-                                        <td><?php echo $data['invoice_date']; ?></td>
-                                        <td><?php echo $data['store_loc']; ?></td>
-                                        <td><?php echo $data['createby']; ?></td>
-                                        <td><?php echo $tiretype; ?></td>
-                                        <td class="wo-action-cell">
-                                            <span class="wo-action-group">
-                                                <button type="button"
-                                                    class="btn btn-sm btn-primary"
-                                                    data-toggle="modal"
-                                                    data-target="#editModal<?php echo $data['id_wo']; ?>"
-                                                    title="Edit">
-                                                    <i class="fa fa-pencil"></i>
-                                                </button>
-                                                <a href="repair_jobcard.php?id=<?php echo $data['id_wo']; ?>" class="btn btn-sm btn-primary">Detail</a>
-                                                <a href="<?php echo $detailPdfUrlAttr; ?>" target="_blank" rel="noopener" class="btn btn-sm btn-primary" title="Print PDF">
-                                                    <i class="fa fa-print"></i>
-                                                </a>
-                                            </span>
-                                        </td>               
-                                </tr>
-                                <?php
-                              }
-                              elseif ($status=='Progress'){?>  
-                                <tr class="wo-data-row <?php echo $rowStatusClass; ?>"
-                                    <?php echo $detailAttributes; ?>>
-                                        <td class="wo-expand-cell">
-                                            <button type="button" class="wo-expand-toggle" aria-expanded="false" title="Tampilkan detail">+</button>
-                                        </td>
-                                        <td><?php echo $no; ?></td>
-                                        <td>
-                                            <?php echo $data['wo']; ?>
-                                        </td>
-                                        <td><?php echo $data['wo_date']; ?></td>
-                                        <td><?php echo $data['tire_sn']; ?></td>
-                                        <td><?php echo $data['injury']; ?></td>
-                                        <td><span class="wo-job-badge wo-job-<?php echo $statusClass; ?>"><?php echo htmlspecialchars($data['job_type']); ?></span></td>
-                                        <td><span class="wo-status-badge wo-status-<?php echo $statusClass; ?>"><?php echo $data['status']; ?></span></td>
-                                        <td><?php echo $data['customer']; ?></td>
-                                        <td><?php echo $data['site']; ?></td>
-                                        <td><?php echo $data['received_date']; ?></td>
-                                        <td><?php echo $data['inspect_date']; ?></td>
-                                        <td><?php echo $data['size']; ?></td>
-                                        <td><?php echo $finish[$data['id_wo']] ?? '-'; ?></td>
-                                        <td><?php echo $data['invoice']; ?></td>
-                                        <td><?php echo $data['invoice_date']; ?></td>
-                                        <td><?php echo $data['store_loc']; ?></td>
-                                        <td><?php echo $data['createby']; ?></td>
-                                        <td><?php echo $tiretype; ?></td>
-                                        <td class="wo-action-cell">
-                                            <button type="button"
-                                                class="btn btn-sm btn-primary"
-                                                data-toggle="modal"
-                                                data-target="#editModal<?php echo $data['id_wo']; ?>"
-                                                title="Edit">
-                                                <i class="fa fa-pencil"></i>
-                                            </button>
-                                        </td>               
-                                </tr>
-                                <?php
-                              }
-                              else{?>  
-                                <tr class="wo-data-row <?php echo $rowStatusClass; ?>"
-                                    <?php echo $detailAttributes; ?>>
-                                        <td class="wo-expand-cell">
-                                            <button type="button" class="wo-expand-toggle" aria-expanded="false" title="Tampilkan detail">+</button>
-                                        </td>
-                                        <td><?php echo $no; ?></td>
-                                        <td><?php echo $data['wo']; ?></td>
-                                        <td><?php echo $data['wo_date']; ?></td>
-                                        <td><?php echo $data['tire_sn']; ?></td>
-                                        <td><?php echo $data['injury']; ?></td>
-                                        <td><span class="wo-job-badge wo-job-<?php echo $statusClass; ?>"><?php echo htmlspecialchars($data['job_type']); ?></span></td>
-                                        <td><span class="wo-status-badge wo-status-<?php echo $statusClass; ?>"><?php echo $data['status']; ?></span></td>
-                                        <td><?php echo $data['customer']; ?></td>
-                                        <td><?php echo $data['site']; ?></td>
-                                        <td><?php echo $data['received_date']; ?></td>
-                                        <td><?php echo $data['inspect_date']; ?></td>
-                                        <td><?php echo $data['size']; ?></td>
-                                        <td><?php echo $finish[$data['id_wo']] ?? '-'; ?></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td><?php echo $data['store_loc']; ?></td>
-                                        <td><?php echo $data['createby']; ?></td>
-                                        <td><?php echo $tiretype; ?></td>
-                                        <td class="wo-action-cell">
-                                        </td>               
-                                </tr>
-                                <?php 
-                                }
-                              $no++; 
-                            } ?>
-                        </tbody>
-                        </table>
-                        </div>
-                        <?php echo $modals; ?>  
+                                                <tbody></tbody>
+                                            </table>
+                                            </div>
+                                            <div class="modal fade" id="editWorkOrderModal" tabindex="-1" role="dialog" aria-labelledby="editWorkOrderModalLabel" aria-hidden="true">
+                                              <div class="modal-dialog" role="document">
+                                                <div class="modal-content">
+                                                  <form id="editWorkOrderForm" action="repair_updatewo.php" method="POST">
+                                                    <div class="modal-header">
+                                                      <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                      <h4 class="modal-title" id="editWorkOrderModalLabel">Edit Work Order</h4>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                      <input type="hidden" name="idwo" value="">
+                                                      <input type="hidden" name="status" value="">
+                                                      <div class="form-group">
+                                                        <label for="editModalWo">Work Order</label>
+                                                        <input type="text" class="form-control" id="editModalWo" name="wo" value="" required>
+                                                      </div>
+                                                      <div class="form-group">
+                                                        <label for="editModalWoDate">Date</label>
+                                                        <input type="date" class="form-control" id="editModalWoDate" name="date" value="" required>
+                                                      </div>
+                                                      <div class="form-group">
+                                                        <label for="editModalInv">Invoice</label>
+                                                        <input type="text" class="form-control" id="editModalInv" name="inv" value="">
+                                                      </div>
+                                                      <div class="form-group">
+                                                        <label for="editModalInvDate">Invoice Date</label>
+                                                        <input type="date" class="form-control" id="editModalInvDate" name="invdate" value="">
+                                                      </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                      <button type="submit" class="btn btn-success">Simpan</button>
+                                                      <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                                                    </div>
+                                                  </form>
+                                                </div>
+                                              </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div> 
@@ -467,19 +197,69 @@ require_access($koneksi, array(), array(3));
     <script src="../vendors/datatables.net-responsive/js/dataTables.responsive.min.js"></script>
     <script src="../vendors/datatables.net-responsive-bs/js/responsive.bootstrap.js"></script>
     <script src="../vendors/datatables.net-scroller/js/datatables.scroller.min.js"></script>
-    <script src="../vendors/jszip/dist/jszip.min.js"></script>
     <script src="../vendors/pdfmake/build/pdfmake.min.js"></script>
     <script src="../vendors/pdfmake/build/vfs_fonts.js"></script>
-    <script>window.jQuery || document.write('<script src=""../vendors/js/jquery.min.js"></script>')</script>
-    <script src="../vendors/js/bootstrap.min.js"></script>
-    <script src="../vendors/js/docs.min.js"></script>
     <!-- Custom Theme Scripts -->
     <script src="../build/js/custom.min.js"></script>
     <!-- Datatables -->
     <script>
       $(document).ready(function() {
-        function escapeHtml(value) {
-          return $('<div>').text(value || '-').html();
+        var currentYear = <?php echo json_encode((string) ($tahun ?? date('Y'))); ?>;
+        var currentLoc = <?php echo json_encode(trim((string) ($loc ?? ''))); ?>;
+        var currentUserName = <?php echo json_encode((string) ($name ?? '')); ?>;
+        var currentMaxDate = <?php echo json_encode(date('Y-m-d')); ?>;
+        var rowsById = {};
+
+        function escapeHtml(value, fallback) {
+          var str = (value === null || value === undefined || value === '')
+            ? (fallback !== undefined ? fallback : '')
+            : String(value);
+          return str
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function jobcardPdfFilename(data) {
+          var parts = [data.wo, data.tire_sn, data.customer, data.site].map(function(value) {
+            return (value || '').toString().replace(/\s+/g, ' ').trim().replace(/[\/\\:*?"<>|]/g, '');
+          }).filter(function(value) {
+            return value !== '';
+          });
+
+          return (parts.length ? parts.join('-') : 'Repair Jobcard') + '.pdf';
+        }
+
+        function jobcardPdfUrl(data) {
+          return 'repair_jobcard_pdf.php/' + encodeURIComponent(jobcardPdfFilename(data)) + '?id=' + encodeURIComponent(data.id_wo || '');
+        }
+
+        function toDetailData(data) {
+          return {
+            detailId: data.id_wo || '',
+            detailWorkOrder: data.wo || '',
+            detailSize: data.size || '',
+            detailSn: data.tire_sn || '',
+            detailInjury: data.injury || '',
+            detailJob: data.job_type || '',
+            detailType: data.type || '',
+            detailCustomer: data.customer || '',
+            detailSite: data.site || '',
+            detailReceivedDate: data.received_date || '',
+            detailInspectDate: data.inspect_date || '',
+            detailWoDate: data.wo_date || '',
+            detailFinishDate: data.finish_date || '-',
+            detailInvoice: data.invoice || '',
+            detailInvoiceDate: data.invoice_date || '',
+            detailRepairLoc: data.store_loc || '',
+            detailCreateBy: data.createby || '',
+            detailStatus: data.status || '',
+            detailStatusClass: data.statusClass || '',
+            detailPdfUrl: data.pdf_url || jobcardPdfUrl(data),
+            detailAction: data.detailAction || 'none'
+          };
         }
 
         function detailActionHtml(rowData) {
@@ -495,10 +275,10 @@ require_access($koneksi, array(), array(3));
           if (rowData.detailAction === 'complete') {
             return '' +
               '<span class="wo-detail-actions">' +
-                '<button type="button" class="btn btn-sm btn-primary" data-toggle="modal" data-target="#editModal' + id + '" title="Edit">' +
+                '<button type="button" class="btn btn-sm btn-primary wo-edit-btn" data-id="' + id + '" title="Edit">' +
                   '<i class="fa fa-pencil"></i>' +
                 '</button>' +
-                '<a href="repair_jobcard.php?id=' + id + '" class="btn btn-sm btn-primary">Detail</a>' +
+                '<a href="repair_jobcard.php?id=' + encodeURIComponent(rowData.detailId || '') + '" class="btn btn-sm btn-primary">Detail</a>' +
                 '<a href="' + escapeHtml(pdfUrl) + '" target="_blank" rel="noopener" class="btn btn-sm btn-primary" title="Print PDF">' +
                   '<i class="fa fa-print"></i>' +
                 '</a>' +
@@ -507,7 +287,7 @@ require_access($koneksi, array(), array(3));
 
           if (rowData.detailAction === 'progress') {
             return '' +
-              '<button type="button" class="btn btn-sm btn-primary" data-toggle="modal" data-target="#editModal' + id + '" title="Edit">' +
+              '<button type="button" class="btn btn-sm btn-primary wo-edit-btn" data-id="' + id + '" title="Edit">' +
                 '<i class="fa fa-pencil"></i>' +
               '</button>';
           }
@@ -517,13 +297,13 @@ require_access($koneksi, array(), array(3));
 
         function detailItemHtml(label, value, valueHtml) {
           return '' +
-            '<div class="wo-detail-label">' + escapeHtml(label) + '</div>' +
-            '<div class="wo-detail-value">' + (valueHtml || escapeHtml(value)) + '</div>';
+            '<div class="wo-detail-label">' + escapeHtml(label, '-') + '</div>' +
+            '<div class="wo-detail-value">' + (valueHtml || escapeHtml(value, '-')) + '</div>';
         }
 
         function formatWorkOrderDetail(rowData) {
           var statusClass = escapeHtml(rowData.detailStatusClass);
-          var statusText = escapeHtml(rowData.detailStatus);
+          var statusText = escapeHtml(rowData.detailStatus, '-');
 
           return '' +
             '<div class="wo-detail-panel">' +
@@ -551,31 +331,270 @@ require_access($koneksi, array(), array(3));
             '</div>';
         }
 
+        var exportHeaders = [
+          'No', 'Work_order', 'Wo_date', 'SN', 'Injury', 'Job', 'Status',
+          'Customer', 'Site', 'Rcv_date', 'Insp_date', 'Size', 'Finish_dte',
+          'Invoice', 'Invoice Date', 'Repair_Loc', 'Create_by', 'Type'
+        ];
+        var exportColumnIndexes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
+
+        function buildExportPayload(rows) {
+          var body = (rows || []).map(function(row) {
+            var showInvoice = (row.status === 'Complete' || row.status === 'Progress');
+            return [
+              row.no !== undefined && row.no !== null ? String(row.no) : '',
+              row.wo || '',
+              row.wo_date || '',
+              row.tire_sn || '',
+              row.injury || '',
+              row.job_type || '',
+              row.status || '',
+              row.customer || '',
+              row.site || '',
+              row.received_date || '',
+              row.inspect_date || '',
+              row.size || '',
+              row.finish_date || '-',
+              showInvoice ? (row.invoice || '') : '',
+              showInvoice ? (row.invoice_date || '') : '',
+              row.store_loc || '',
+              row.createby || '',
+              row.type || ''
+            ];
+          });
+
+          return {
+            header: exportHeaders.slice(),
+            footer: null,
+            body: body
+          };
+        }
+
+        function fetchAllFilteredRows(dt) {
+          var params = $.extend(true, {}, dt.ajax.params() || {});
+          params.start = 0;
+          params.length = -1;
+          params.year = currentYear;
+          params.loc = currentLoc;
+
+          return $.ajax({
+            url: 'repair_halamanwo_data.php',
+            type: 'GET',
+            data: params,
+            dataType: 'json'
+          });
+        }
+
+        function renderPrintWindow(printWin, dt, config, exportData) {
+          var title = typeof config.title === 'function' ? config.title() : (config.title || '*');
+          if (title.indexOf('*') !== -1) {
+            title = $.trim(title.replace('*', $('title').text()));
+          }
+
+          var rowHtml = function(cells, tag) {
+            var out = '<tr>';
+            for (var i = 0; i < cells.length; i++) {
+              out += '<' + tag + '>' + escapeHtml(cells[i]) + '</' + tag + '>';
+            }
+            return out + '</tr>';
+          };
+
+          var tableHtml = '<table class="' + escapeHtml(dt.table().node().className) + '">';
+          if (config.header !== false) {
+            tableHtml += '<thead>' + rowHtml(exportData.header, 'th') + '</thead>';
+          }
+          tableHtml += '<tbody>';
+          for (var j = 0; j < exportData.body.length; j++) {
+            tableHtml += rowHtml(exportData.body[j], 'td');
+          }
+          tableHtml += '</tbody></table>';
+
+          var headHtml = '<title>' + escapeHtml(title) + '</title>';
+          var parser = document.createElement('a');
+          $('style, link').each(function() {
+            var el = $(this).clone()[0];
+            if (el.nodeName.toLowerCase() === 'link') {
+              parser.href = el.href;
+              el.href = parser.href;
+            }
+            headHtml += el.outerHTML;
+          });
+
+          printWin.document.open();
+          printWin.document.write('<!DOCTYPE html><html><head>' + headHtml + '</head><body></body></html>');
+          printWin.document.close();
+          printWin.document.body.innerHTML = '<h1>' + escapeHtml(title) + '</h1><div>' + (config.message || '') + '</div>' + tableHtml;
+          if (typeof config.customize === 'function') {
+            config.customize(printWin);
+          }
+          setTimeout(function() {
+            if (config.autoPrint !== false) {
+              printWin.focus();
+              printWin.print();
+              printWin.close();
+            }
+          }, 250);
+        }
+
+        function makeServerSideExportButton(extendType, extKey, labelText) {
+          return {
+            extend: extendType,
+            className: 'btn-sm',
+            exportOptions: {
+              columns: exportColumnIndexes,
+              orthogonal: 'export'
+            },
+            action: function(e, dt, button, config) {
+              var self = this;
+              var origButton = $.fn.dataTable.ext.buttons[extKey];
+              var pageInfo = dt.page.info();
+              var currentCount = dt.rows({ page: 'current' }).count();
+
+              if (!origButton || !origButton.action) {
+                return;
+              }
+
+              if (pageInfo.recordsDisplay <= currentCount) {
+                origButton.action.call(self, e, dt, button, config);
+                return;
+              }
+
+              var $btn = $(button);
+              var originalHtml = $btn.html();
+
+              if (extKey === 'print') {
+                var printWin = window.open('', '');
+                if (!printWin) {
+                  alert('Mohon izinkan pop-up browser untuk mencetak seluruh data.');
+                  return;
+                }
+                printWin.document.open();
+                printWin.document.write('<p style="font-family:sans-serif;padding:24px;">Memuat seluruh data untuk dicetak...</p>');
+                printWin.document.close();
+
+                $btn.addClass('disabled').text('Loading...');
+                fetchAllFilteredRows(dt).done(function(res) {
+                  var exportPayload = buildExportPayload(res && res.data ? res.data : []);
+                  renderPrintWindow(printWin, dt, config, exportPayload);
+                }).fail(function() {
+                  printWin.close();
+                  alert('Gagal memuat data untuk dicetak.');
+                }).always(function() {
+                  $btn.removeClass('disabled').html(originalHtml);
+                });
+                return;
+              }
+
+              $btn.addClass('disabled').text('Loading...');
+              fetchAllFilteredRows(dt).done(function(res) {
+                var exportPayload = buildExportPayload(res && res.data ? res.data : []);
+
+                if (extKey === 'copyHtml5') {
+                  var newline = /\bWindows\b/.test(navigator.userAgent) ? '\r\n' : '\n';
+                  var lines = [exportPayload.header.join('\t')];
+                  for (var r = 0; r < exportPayload.body.length; r++) {
+                    lines.push(exportPayload.body[r].join('\t'));
+                  }
+                  var tsv = lines.join(newline);
+                  var showCopyFallback = function() {
+                    var $hidden = $('<div/>').css({ height: 1, width: 1, overflow: 'hidden', position: 'fixed', top: 0, left: 0 });
+                    var $ta = $('<textarea readonly/>').val(tsv).appendTo($hidden);
+                    var $msg = $('<span>Tekan <i>Ctrl</i> atau <i>&#8984;</i> + <i>C</i> untuk menyalin data tabel ke clipboard.<br><br>Klik pesan ini atau tekan Escape untuk menutup.</span>').append($hidden);
+                    dt.buttons.info('Copy to clipboard', $msg, 0);
+                    $ta[0].focus();
+                    $ta[0].select();
+                    var $info = $msg.closest('.dt-button-info');
+                    var closeInfo = function() {
+                      $info.off('click.buttons-copy');
+                      $(document).off('.buttons-copy');
+                      dt.buttons.info(false);
+                    };
+                    $info.on('click.buttons-copy', closeInfo);
+                    $(document).on('keydown.buttons-copy', function(ev) {
+                      if (ev.keyCode === 27) closeInfo();
+                    }).on('copy.buttons-copy cut.buttons-copy', closeInfo);
+                  };
+
+                  if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(tsv).then(function() {
+                      dt.buttons.info('Copy to clipboard', 'Copied ' + exportPayload.body.length + ' rows to clipboard', 2000);
+                    }).catch(showCopyFallback);
+                  } else {
+                    showCopyFallback();
+                  }
+                  return;
+                }
+
+                var origExportData = dt.buttons.exportData;
+                dt.buttons.exportData = function() {
+                  return exportPayload;
+                };
+                try {
+                  origButton.action.call(self, e, dt, button, config);
+                } finally {
+                  dt.buttons.exportData = origExportData;
+                }
+              }).fail(function() {
+                alert('Gagal mengekspor data ' + labelText + '.');
+              }).always(function() {
+                $btn.removeClass('disabled').html(originalHtml);
+              });
+            }
+          };
+        }
+
+        function textColumnDef(fieldName) {
+          return {
+            data: fieldName,
+            render: function(val, type) {
+              if (type === 'display') {
+                return escapeHtml(val);
+              }
+              return val || '';
+            }
+          };
+        }
+
         var handleDataTableButtons = function() {
           if ($("#datatable-buttons").length) {
+            $.fn.dataTable.ext.errMode = 'none';
+
             var workOrderTable = $("#datatable-buttons").DataTable({
-              dom: '<"wo-dt-toolbar"Bf><"wo-table-scroll"t>ip',
+              dom: '<"wo-dt-toolbar"Bf>r<"wo-table-scroll"t>ip',
+              processing: true,
+              serverSide: true,
+              deferRender: true,
+              searchDelay: 450,
+              language: {
+                processing: '<i class="fa fa-spinner fa-spin"></i> Memuat data work order...',
+                loadingRecords: 'Memuat data...',
+                zeroRecords: 'Data tidak ditemukan',
+                emptyTable: 'Tidak ada data work order'
+              },
+              ajax: {
+                url: 'repair_halamanwo_data.php',
+                type: 'GET',
+                data: function(d) {
+                  d.year = currentYear;
+                  d.loc = currentLoc;
+                },
+                error: function(xhr) {
+                  if (xhr.status === 401) {
+                    alert('Sesi login Anda telah berakhir. Silakan login kembali.');
+                    window.location.href = 'login.php';
+                    return;
+                  }
+                  $('#datatable-buttons tbody').html(
+                    '<tr><td colspan="20" class="text-center text-danger" style="padding:20px;">Gagal memuat data work order. Silakan muat ulang halaman.</td></tr>'
+                  );
+                }
+              },
               buttons: [
-                {
-                  extend: "copy",
-                  className: "btn-sm"
-                },
-                {
-                  extend: "csv",
-                  className: "btn-sm"
-                },
-                {
-                  extend: "excel",
-                  className: "btn-sm"
-                },
-                {
-                  extend: "pdfHtml5",
-                  className: "btn-sm"
-                },
-                {
-                  extend: "print",
-                  className: "btn-sm"
-                },
+                makeServerSideExportButton('copy', 'copyHtml5', 'Copy'),
+                makeServerSideExportButton('csv', 'csvHtml5', 'CSV'),
+                makeServerSideExportButton('excel', 'excelHtml5', 'Excel'),
+                makeServerSideExportButton('pdfHtml5', 'pdfHtml5', 'PDF'),
+                makeServerSideExportButton('print', 'print', 'Print')
               ],
               scrollX: false,
               responsive: false,
@@ -583,10 +602,144 @@ require_access($koneksi, array(), array(3));
               paging: true,
               pageLength: 10,
               lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "All"]],
-              columnDefs: [
-                { orderable: false, searchable: false, targets: [0, 19] }
-              ],
               order: [[ 1, "desc" ]],
+              columns: [
+                {
+                  data: null,
+                  orderable: false,
+                  searchable: false,
+                  className: 'wo-expand-cell',
+                  render: function(val, type, row) {
+                    if (type !== 'display' || row.status === 'w/ work_order') {
+                      return '';
+                    }
+                    return '<button type="button" class="wo-expand-toggle" aria-expanded="false" title="Tampilkan detail">+</button>';
+                  }
+                },
+                {
+                  data: 'no',
+                  searchable: false,
+                  render: function(val) {
+                    return val !== undefined && val !== null ? escapeHtml(val) : '';
+                  }
+                },
+                {
+                  data: 'wo',
+                  render: function(val, type, row) {
+                    if (type === 'display' && row.status === 'w/ work_order') {
+                      return '<input type="text" class="wo-inline-input" name="wo" value="' + escapeHtml(val) + '" form="wo-update-form-' + escapeHtml(row.id_wo) + '" required>';
+                    }
+                    return type === 'display' ? escapeHtml(val) : (val || '');
+                  }
+                },
+                {
+                  data: 'wo_date',
+                  render: function(val, type, row) {
+                    if (type === 'display' && row.status === 'w/ work_order') {
+                      return '<input type="date" class="wo-inline-input" name="date" value="' + escapeHtml(val) + '" max="' + escapeHtml(currentMaxDate) + '" form="wo-update-form-' + escapeHtml(row.id_wo) + '" required>';
+                    }
+                    return type === 'display' ? escapeHtml(val) : (val || '');
+                  }
+                },
+                textColumnDef('tire_sn'),
+                textColumnDef('injury'),
+                {
+                  data: 'job_type',
+                  render: function(val, type, row) {
+                    if (type === 'display') {
+                      return '<span class="wo-job-badge wo-job-' + escapeHtml(row.statusClass) + '">' + escapeHtml(val) + '</span>';
+                    }
+                    return val || '';
+                  }
+                },
+                {
+                  data: 'status',
+                  render: function(val, type, row) {
+                    if (type === 'display') {
+                      return '<span class="wo-status-badge wo-status-' + escapeHtml(row.statusClass) + '">' + escapeHtml(val) + '</span>';
+                    }
+                    return val || '';
+                  }
+                },
+                textColumnDef('customer'),
+                textColumnDef('site'),
+                textColumnDef('received_date'),
+                textColumnDef('inspect_date'),
+                textColumnDef('size'),
+                textColumnDef('finish_date'),
+                {
+                  data: 'invoice',
+                  render: function(val, type, row) {
+                    var visible = (row.status === 'Complete' || row.status === 'Progress');
+                    if (!visible) return '';
+                    return type === 'display' ? escapeHtml(val) : (val || '');
+                  }
+                },
+                {
+                  data: 'invoice_date',
+                  render: function(val, type, row) {
+                    var visible = (row.status === 'Complete' || row.status === 'Progress');
+                    if (!visible) return '';
+                    return type === 'display' ? escapeHtml(val) : (val || '');
+                  }
+                },
+                textColumnDef('store_loc'),
+                textColumnDef('createby'),
+                textColumnDef('type'),
+                {
+                  data: null,
+                  orderable: false,
+                  searchable: false,
+                  className: 'wo-action-cell',
+                  render: function(val, type, row) {
+                    if (type !== 'display') {
+                      return '';
+                    }
+                    var idEscaped = escapeHtml(row.id_wo);
+                    if (row.status === 'w/ work_order') {
+                      return '' +
+                        '<form id="wo-update-form-' + idEscaped + '" method="POST" action="repair_updatewo.php">' +
+                          '<input type="hidden" name="name" value="' + escapeHtml(currentUserName) + '">' +
+                          '<input type="hidden" name="idwo" value="' + idEscaped + '">' +
+                          '<input type="hidden" name="status" value="Progress">' +
+                        '</form>' +
+                        '<button type="submit" class="btn btn-sm btn-primary" form="wo-update-form-' + idEscaped + '">' +
+                          '<i class="fa fa-save"></i> Save' +
+                        '</button>';
+                    }
+                    if (row.status === 'Complete') {
+                      return '' +
+                        '<span class="wo-action-group">' +
+                          '<button type="button" class="btn btn-sm btn-primary wo-edit-btn" data-id="' + idEscaped + '" title="Edit">' +
+                            '<i class="fa fa-pencil"></i>' +
+                          '</button>' +
+                          '<a href="repair_jobcard.php?id=' + encodeURIComponent(row.id_wo || '') + '" class="btn btn-sm btn-primary">Detail</a>' +
+                          '<a href="' + escapeHtml(row.pdf_url || jobcardPdfUrl(row)) + '" target="_blank" rel="noopener" class="btn btn-sm btn-primary" title="Print PDF">' +
+                            '<i class="fa fa-print"></i>' +
+                          '</a>' +
+                        '</span>';
+                    }
+                    if (row.status === 'Progress') {
+                      return '' +
+                        '<button type="button" class="btn btn-sm btn-primary wo-edit-btn" data-id="' + idEscaped + '" title="Edit">' +
+                          '<i class="fa fa-pencil"></i>' +
+                        '</button>';
+                    }
+                    return '';
+                  }
+                }
+              ],
+              createdRow: function(row, data) {
+                var $tr = $(row);
+                $tr.addClass('wo-data-row wo-row-status-' + (data.statusClass || 'default'));
+                if (data.status === 'w/ work_order') {
+                  $tr.addClass('wo-row-waiting');
+                }
+                $tr.data(toDetailData(data));
+                if (data.id_wo) {
+                  rowsById[String(data.id_wo)] = data;
+                }
+              },
               initComplete: function() {
                 $('.wo-toolbar-year-filter').prependTo('.wo-dt-toolbar');
                 refreshWorkOrderLayout(this.api());
@@ -599,87 +752,68 @@ require_access($koneksi, array(), array(3));
               $(window).trigger('resize');
             }
 
+            workOrderTable.on('xhr.dt', function(e, settings, json) {
+              rowsById = {};
+              if (json && $.isArray(json.data)) {
+                for (var i = 0; i < json.data.length; i++) {
+                  if (json.data[i] && json.data[i].id_wo) {
+                    rowsById[String(json.data[i].id_wo)] = json.data[i];
+                  }
+                }
+              }
+            });
+
             workOrderTable.on('draw.dt', function() {
               refreshWorkOrderLayout(workOrderTable);
             });
 
-            setTimeout(function() { refreshWorkOrderLayout(workOrderTable); }, 100);
-            setTimeout(function() { refreshWorkOrderLayout(workOrderTable); }, 400);
-            setTimeout(function() { refreshWorkOrderLayout(workOrderTable); }, 900);
+            $('.wo-year-filter').on('click', '.dropdown-menu a[data-wo-year]', function(event) {
+              if (event.ctrlKey || event.metaKey || event.shiftKey || event.which === 2) {
+                return;
+              }
+              event.preventDefault();
+              var $link = $(this);
+              var selectedYear = String($link.data('wo-year') || '');
+              if (!selectedYear || selectedYear === currentYear) {
+                return;
+              }
+              currentYear = selectedYear;
+              $('.wo-year-filter-label').text(selectedYear);
+              if (window.history && window.history.replaceState) {
+                window.history.replaceState(null, '', $link.attr('href'));
+              }
+              workOrderTable.ajax.reload(null, true);
+            });
 
-            function updateDetailData($tr, data) {
-              var detailData = {
-                detailId: data.id_wo,
-                detailWorkOrder: data.wo,
-                detailSize: data.size,
-                detailSn: data.tire_sn,
-                detailInjury: data.injury,
-                detailJob: data.job_type,
-                detailType: data.type,
-                detailCustomer: data.customer,
-                detailSite: data.site,
-                detailReceivedDate: data.received_date,
-                detailInspectDate: data.inspect_date,
-                detailWoDate: data.wo_date,
-                detailFinishDate: data.finish_date,
-                detailInvoice: data.invoice,
-                detailInvoiceDate: data.invoice_date,
-                detailRepairLoc: data.store_loc,
-                detailCreateBy: data.createby,
-                detailStatus: data.status,
-                detailStatusClass: data.statusClass,
-                detailPdfUrl: jobcardPdfUrl(data),
-                detailAction: data.detailAction || 'progress'
-              };
+            $(document).on('click', '.wo-edit-btn', function() {
+              var id = String($(this).attr('data-id') || '');
+              var rowData = rowsById[id] || null;
+              var $modal = $('#editWorkOrderModal');
 
-              $tr.data(detailData);
-              $tr.attr({
-                'data-detail-id': detailData.detailId,
-                'data-detail-work-order': detailData.detailWorkOrder,
-                'data-detail-size': detailData.detailSize,
-                'data-detail-sn': detailData.detailSn,
-                'data-detail-injury': detailData.detailInjury,
-                'data-detail-job': detailData.detailJob,
-                'data-detail-type': detailData.detailType,
-                'data-detail-customer': detailData.detailCustomer,
-                'data-detail-site': detailData.detailSite,
-                'data-detail-received-date': detailData.detailReceivedDate,
-                'data-detail-inspect-date': detailData.detailInspectDate,
-                'data-detail-wo-date': detailData.detailWoDate,
-                'data-detail-finish-date': detailData.detailFinishDate,
-                'data-detail-invoice': detailData.detailInvoice,
-                'data-detail-invoice-date': detailData.detailInvoiceDate,
-                'data-detail-repair-loc': detailData.detailRepairLoc,
-                'data-detail-create-by': detailData.detailCreateBy,
-                'data-detail-status': detailData.detailStatus,
-                'data-detail-status-class': detailData.detailStatusClass,
-                'data-detail-pdf-url': detailData.detailPdfUrl,
-                'data-detail-action': detailData.detailAction
-              });
-            }
+              if (!rowData) {
+                var $tr = $(this).closest('tr');
+                if ($tr.hasClass('child') || $tr.find('.wo-detail-panel').length) {
+                  $tr = $tr.prev('tr');
+                }
+                var dtData = $tr.data() || {};
+                rowData = {
+                  id_wo: dtData.detailId || id,
+                  status: dtData.detailStatus || 'Progress',
+                  wo: dtData.detailWorkOrder || '',
+                  wo_date: dtData.detailWoDate || '',
+                  invoice: dtData.detailInvoice || '',
+                  invoice_date: dtData.detailInvoiceDate || ''
+                };
+              }
 
-            function jobcardPdfFilename(data) {
-              var parts = [data.wo, data.tire_sn, data.customer, data.site].map(function(value) {
-                return (value || '').toString().replace(/\s+/g, ' ').trim().replace(/[\/\\:*?"<>|]/g, '');
-              }).filter(function(value) {
-                return value !== '';
-              });
-
-              return (parts.length ? parts.join('-') : 'Repair Jobcard') + '.pdf';
-            }
-
-            function jobcardPdfUrl(data) {
-              return 'repair_jobcard_pdf.php/' + encodeURIComponent(jobcardPdfFilename(data)) + '?id=' + encodeURIComponent(data.id_wo || '');
-            }
-
-            function updateInlineModal(data) {
-              var $modal = $('#editModal' + data.id_wo);
-              $modal.find('input[name="wo"]').val(data.wo || '');
-              $modal.find('input[name="date"]').val(data.wo_date || '');
-              $modal.find('input[name="inv"]').val(data.invoice || '');
-              $modal.find('input[name="invdate"]').val(data.invoice_date || '');
-              $modal.find('input[name="status"]').val(data.status || 'Progress');
-            }
+              $modal.find('input[name="idwo"]').val(rowData.id_wo || id);
+              $modal.find('input[name="status"]').val(rowData.status || 'Progress');
+              $modal.find('input[name="wo"]').val(rowData.wo || '');
+              $modal.find('input[name="date"]').val(rowData.wo_date || '');
+              $modal.find('input[name="inv"]').val(rowData.invoice || '');
+              $modal.find('input[name="invdate"]').val(rowData.invoice_date || '');
+              $modal.modal('show');
+            });
 
             function updateSavedInlineRow($tr, data) {
               var statusClass = escapeHtml(data.statusClass || 'progress');
@@ -706,15 +840,16 @@ require_access($koneksi, array(), array(3));
               $cells.eq(17).text(data.createby || '');
               $cells.eq(18).text(data.type || '');
               $cells.eq(19).html(
-                '<button type="button" class="btn btn-sm btn-primary" data-toggle="modal" data-target="#editModal' + id + '" title="Edit">' +
+                '<button type="button" class="btn btn-sm btn-primary wo-edit-btn" data-id="' + id + '" title="Edit">' +
                   '<i class="fa fa-pencil"></i>' +
                 '</button>'
               );
 
-              updateDetailData($tr, data);
-              updateInlineModal(data);
-              workOrderTable.row($tr).invalidate('dom').draw(false);
-              refreshWorkOrderLayout(workOrderTable);
+              $tr.data(toDetailData(data));
+              if (data.id_wo) {
+                rowsById[String(data.id_wo)] = data;
+              }
+              workOrderTable.ajax.reload(null, false);
             }
 
             $('#datatable-buttons tbody').on('submit', 'form[id^="wo-update-form-"]', function(event) {
@@ -782,37 +917,6 @@ require_access($koneksi, array(), array(3));
             }
           };
         }();
-        $('#datatable-keytable').DataTable({
-          keys: true
-        });
-
-        $('#datatable-responsive').DataTable();
-
-        $('#datatable-scroller').DataTable({
-          ajax: "js/datatables/json/scroller-demo.json",
-          deferRender: true,
-          scrollY: 380,
-          scrollCollapse: true,
-          scroller: true
-        });
-
-        $('#datatable-fixed-header').DataTable({
-          fixedHeader: true
-        });
-
-        var $datatable = $('#datatable-checkbox');
-
-        $datatable.dataTable({
-          'order': [[ 0, "desc" ]],
-          'columnDefs': [
-            { orderable: false, targets: [0] }
-          ]
-        });
-        $datatable.on('draw.dt', function() {
-          $('input').iCheck({
-            checkboxClass: 'icheckbox_flat-green'
-          });
-        });
 
         TableManageButtons.init();
       });
