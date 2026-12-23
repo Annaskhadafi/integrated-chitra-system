@@ -2,6 +2,7 @@
 session_start();
 
 require_once __DIR__ . '/koneksi.php';
+require_once __DIR__ . '/job_order.php';
 
 $autoloadPath = __DIR__ . '/vendor/autoload.php';
 if (!file_exists($autoloadPath)) {
@@ -110,7 +111,7 @@ $progressDateRow = repair_jobcard_pdf_fetch_one(
 );
 $finishDateRow = repair_jobcard_pdf_fetch_one(
     $koneksi3,
-    "SELECT DATE(date) AS date FROM job WHERE wo = ? AND (job = 'Painting' OR job = 'painting') ORDER BY date DESC LIMIT 1",
+    "SELECT DATE(date) AS date FROM job WHERE wo = ? AND job = 'Painting' ORDER BY date DESC LIMIT 1",
     's',
     array($idwo)
 );
@@ -144,7 +145,7 @@ foreach ($processRows as $processRow) {
         FROM job a
         LEFT JOIN material_stock b ON a.material = b.id_matstock
         WHERE a.wo = ? AND a.proseske = ?
-        ",
+        ORDER BY " . JOB_ORDER_SQL . ", a.date ASC",
         'ss',
         array($idwo, $processNo)
     );
@@ -212,10 +213,7 @@ ob_start();
     <meta charset="UTF-8">
     <title><?php echo repair_jobcard_pdf_h($filename); ?></title>
     <style>
-        @page {
-            size: A4 portrait;
-            margin: 10mm 8mm;
-        }
+        @page { size: A4 portrait; margin: 10mm 8mm; }
 
         body {
             margin: 0;
@@ -233,67 +231,22 @@ ob_start();
             padding-bottom: 9px;
         }
 
-        .jobcard-title {
-            width: 72%;
-            font-size: 15px;
-            font-weight: normal;
-        }
+        .jobcard-title { width: 72%; font-size: 15px; font-weight: normal; }
+        .jobcard-logo { width: 28%; text-align: right; }
+        .jobcard-logo img { height: 42px; }
+        .jobcard-logo-text { font-size: 13px; font-weight: bold; }
 
-        .jobcard-logo {
-            width: 28%;
-            text-align: right;
-        }
-
-        .jobcard-logo img {
-            height: 42px;
-        }
-
-        .jobcard-logo-text {
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        .info-table {
-            width: 100%;
-            margin-bottom: 32px;
-            border-collapse: collapse;
-        }
-
-        .info-table td {
-            width: 33.33%;
-            vertical-align: top;
-            padding-right: 10px;
-        }
-
-        .info-table table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .info-table table td {
-            width: auto;
-            padding: 2px 0;
-        }
-
-        .label {
-            width: 105px;
-            font-weight: bold;
-        }
+        .info-table { width: 100%; margin-bottom: 32px; border-collapse: collapse; }
+        .info-table td { width: 33.33%; vertical-align: top; padding-right: 10px; }
+        .info-table table { width: 100%; border-collapse: collapse; }
+        .info-table table td { width: auto; padding: 2px 0; }
+        .label { width: 105px; font-weight: bold; }
 
         .process-table,
-        .material-table {
-            width: 100%;
-            border-collapse: collapse;
-            background: #fff;
-        }
+        .material-table { width: 100%; border-collapse: collapse; background: #fff; }
 
-        .process-table {
-            margin-bottom: 60px;
-        }
-
-        .material-table {
-            margin-bottom: 20px;
-        }
+        .process-table { margin-bottom: 60px; }
+        .material-table { margin-bottom: 20px; }
 
         .process-table th,
         .process-table td,
@@ -313,9 +266,7 @@ ob_start();
             border-bottom: 1px solid #d0d0d0;
         }
 
-        .material-table thead tr:first-child th {
-            border-top: 1px solid #d0d0d0;
-        }
+        .material-table thead tr:first-child th { border-top: 1px solid #d0d0d0; }
 
         .process-title th {
             border-top: 1px solid #d0d0d0;
@@ -323,13 +274,8 @@ ob_start();
             background: #fff;
         }
 
-        .total-row td {
-            background: #fff;
-        }
-
-        .is-struck {
-            text-decoration: line-through;
-        }
+        .total-row td { background: #fff; }
+        .is-struck { text-decoration: line-through; }
 
         .footer-table {
             width: 100%;
@@ -338,39 +284,13 @@ ob_start();
             page-break-inside: avoid;
         }
 
-        .footer-table td {
-            vertical-align: top;
-        }
-
-        .sign-area {
-            width: 35%;
-        }
-
-        .footer-spacer {
-            width: 10%;
-        }
-
-        .material-area {
-            width: 55%;
-        }
-
-        .lead {
-            font-weight: bold;
-            font-size: 13px;
-            margin: 0 0 8px;
-        }
-
-        .sign-box {
-            width: 120px;
-            height: 75px;
-            border: 1px solid #000;
-            background: #fff;
-        }
-
-        .muted {
-            color: #999;
-            text-align: center;
-        }
+        .footer-table td { vertical-align: top; }
+        .sign-area { width: 35%; }
+        .footer-spacer { width: 10%; }
+        .material-area { width: 55%; }
+        .lead { font-weight: bold; font-size: 13px; margin: 0 0 8px; }
+        .sign-box { width: 120px; height: 75px; border: 1px solid #000; background: #fff; }
+        .muted { color: #999; text-align: center; }
     </style>
 </head>
 <body>

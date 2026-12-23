@@ -3,6 +3,7 @@
 <html lang="en">
   <?php 
     include "header.php"; // call sectionhead.php as library
+    require_once __DIR__ . '/job_order.php';
 
     function repair_jobcard_pdf_filename_url($workOrder)
     {
@@ -25,6 +26,11 @@
         $filename = implode('-', $parts);
         return ($filename !== '' ? $filename : 'Repair Jobcard') . '.pdf';
     }
+
+    function h($value)
+    {
+        return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+    }
   ?>
   <body class="nav-md repair-jobcard-print-page">
     <div class="container body">
@@ -36,10 +42,11 @@
         <div class="right_col" role="main">
           <div class="">
                 <?php 
-                    $idwo = isset($_GET['id']) ? $_GET['id'] : '';
-                    $perintah = mysqli_query($koneksi3, "SELECT * FROM work_order WHERE id_wo='$idwo'");
-                    $data = mysqli_fetch_array($perintah);
-                    $remark=$data['remark'];
+                    $idwo = $_GET['id'] ?? '';
+                    $idwo_sql = mysqli_real_escape_string($koneksi3, $idwo);
+                    $perintah = mysqli_query($koneksi3, "SELECT * FROM work_order WHERE id_wo='$idwo_sql'");
+                    $data = mysqli_fetch_array($perintah) ?: array();
+                    $remark = $data['remark'] ?? '';
                     $pdfUrl = 'repair_jobcard_pdf.php/' . rawurlencode(repair_jobcard_pdf_filename_url($data)) . '?id=' . urlencode($idwo);
                 ?>
             <div class="clearfix"></div>
@@ -47,7 +54,7 @@
               <div class="col">
                 <div class="x_panel">
                   <div class="x_title">
-                    <h2>Repair Jobcard : <u><?php echo $data['wo']; ?></u></h2>
+                    <h2>Repair Jobcard : <u><?php echo h($data['wo'] ?? ''); ?></u></h2>
                     <img src="images/cp_logo.png" alt="Logo">
                   </div>
                   <div class="x_content">
@@ -59,15 +66,15 @@
                             <table>
                               <tr>
                                 <td style="width: 100px;"><strong>Customer</strong></td>
-                                <td>: <?php echo $data['customer']; ?></td>
+                                <td>: <?php echo h($data['customer'] ?? ''); ?></td>
                               </tr>
                               <tr>
                                 <td><strong>Project</strong></td>
-                                <td>: <?php echo $data['site']; ?></td>
+                                <td>: <?php echo h($data['site'] ?? ''); ?></td>
                               </tr>
                               <tr>
                                 <td><strong>Serial Number</strong></td>
-                                <td>: <?php echo $data['tire_sn']; ?></td>
+                                <td>: <?php echo h($data['tire_sn'] ?? ''); ?></td>
                               </tr>
                             </table>
                           </address>
@@ -78,19 +85,19 @@
                             <table>
                               <tr>
                                 <td style="width: 100px;"><strong>Tyre Brand</strong></td>
-                                <td>: <?php echo $data['brand']; ?></td>
+                                <td>: <?php echo h($data['brand'] ?? ''); ?></td>
                               </tr>
                               <tr>
                                 <td><strong>Tyre Pattern</strong></td>
-                                <td>: <?php echo $data['pattern']; ?></td>
+                                <td>: <?php echo h($data['pattern'] ?? ''); ?></td>
                               </tr>
                               <tr>
                                 <td><strong>Tyre Size</strong></td>
-                                <td>: <?php echo $data['size']; ?></td>
+                                <td>: <?php echo h($data['size'] ?? ''); ?></td>
                               </tr>
                               <tr>
                                 <td><strong>Tyre Type</strong></td>
-                                <td>: <?php echo $data['type']; ?></td>
+                                <td>: <?php echo h($data['type'] ?? ''); ?></td>
                               </tr>
                             </table>
                           </address>
@@ -101,27 +108,27 @@
                             <table>
                               <tr>
                                 <td style="width: 110px;"><strong>Wo Date</strong></td>
-                                <td>: <?php echo $data['wo_date'];?></td>
+                                <td>: <?php echo h($data['wo_date'] ?? ''); ?></td>
                               </tr>
                               <tr>
                                 <?php
-                                    $perintah = mysqli_query($koneksi3, "SELECT date(date) as date FROM `job`where wo='$idwo' and job='Skiving' ORDER BY date ASC limit 1");
-                                    $data = mysqli_fetch_array($perintah);
-                                    $progress_date=$data['date'];
-                                    $perintah = mysqli_query($koneksi3, "SELECT date(date) as date FROM `job`where wo='$idwo' and job='Painting' ORDER BY date DESC limit 1");
-                                    $data = mysqli_fetch_array($perintah);
-                                    $finish_date=$data['date'];
+                                    $perintah = mysqli_query($koneksi3, "SELECT DATE(date) AS date FROM job WHERE wo='$idwo_sql' AND job='Skiving' ORDER BY date ASC LIMIT 1");
+                                    $row = mysqli_fetch_array($perintah);
+                                    $progress_date = $row['date'] ?? '';
+                                    $perintah = mysqli_query($koneksi3, "SELECT DATE(date) AS date FROM job WHERE wo='$idwo_sql' AND job='Painting' ORDER BY date DESC LIMIT 1");
+                                    $row = mysqli_fetch_array($perintah);
+                                    $finish_date = $row['date'] ?? '';
                                 ?>
                                 <td><strong>Progress Date</strong></td>
-                                <td>: <?php echo $progress_date;?></td>
+                                <td>: <?php echo h($progress_date); ?></td>
                               </tr>
                               <tr>
                                 <td><strong>Finish Date</strong></td>
-                                <td>: <?php echo $finish_date;?></td>
+                                <td>: <?php echo h($finish_date); ?></td>
                               </tr>
                               <tr>
                                 <td><strong>Injury</strong></td>
-                                <td>: <?php echo $remark; ?></td>
+                                <td>: <?php echo h($remark); ?></td>
                               </tr>
                             </table>
                           </address>
@@ -133,14 +140,18 @@
                       <div class="row">
                         <div class="table-responsive" style="width: 100%;">
                             <?php
-                                $perintah1 = mysqli_query($koneksi3, "SELECT DISTINCT proseske FROM job WHERE wo='$idwo' ORDER BY proseske ASC");
+                                // Di luar loop proses agar summary mencakup SEMUA proses
+                                $material_summary = array();
+
+                                $perintah1 = mysqli_query($koneksi3, "SELECT DISTINCT proseske FROM job WHERE wo='$idwo_sql' ORDER BY proseske ASC");
                                 while($data1 = mysqli_fetch_array($perintah1)){
                                     $proseske_val = $data1['proseske'];
+                                    $proseske_sql = mysqli_real_escape_string($koneksi3, (string) $proseske_val);
                                 ?>
                                   <table class="table table-striped">
                                     <thead>
                                       <tr>
-                                        <th colspan="7" style="background: #f2f2f2; font-weight: bold; border: 1px solid #666;">Process #<?php echo $proseske_val; ?></th>
+                                        <th colspan="7" style="background: #f2f2f2; font-weight: bold; border: 1px solid #666;">Process #<?php echo h($proseske_val); ?></th>
                                       </tr>
                                       <tr>
                                         <th style="width: 15%;">Injuries</th>
@@ -157,71 +168,59 @@
                                             $material = array();
                                             $satuan = array();
                                             $jmlh = array();
-                                            $material_summary = array();
                                             $perintah2 = mysqli_query($koneksi3, "SELECT 
-                                                                                  a.wo, 
-                                                                                  a.job,
                                                                                   b.material_name,
                                                                                   b.smu, 
-                                                                                  DATE(a.date) AS date, 
-                                                                                  a.time, 
-                                                                                  a.person, 
-                                                                                  a.note, 
                                                                                   a.qty,
-                                                                                  a.proseske,
                                                                                   CONCAT(a.wo, a.job, a.proseske) AS kunci 
                                                                                 FROM job a
                                                                                 LEFT JOIN material_stock b ON a.material = b.id_matstock
-                                                                                WHERE a.wo = '$idwo' AND a.proseske = '$proseske_val'");
+                                                                                WHERE a.wo = '$idwo_sql' AND a.proseske = '$proseske_sql'");
                                             while ($data2 = mysqli_fetch_array($perintah2)) {
                                                 $kunci = $data2['kunci'];
-                                                $nama = $data2['material_name'];
-                                                $smu = $data2['smu'];
-                                                
-                                                if (!isset($jmlh[$kunci])) {
-                                                    $jmlh[$kunci] = 0;
-                                                }
-                                                $jmlh[$kunci] += $data2['qty'];
-                                                
-                                                if (!isset($material[$kunci])) {
-                                                    $material[$kunci] = $nama ?? '';
-                                                    $satuan[$kunci] = $smu ?? '';
-                                                } else if ($nama) {
-                                                    $material[$kunci] .= ($material[$kunci] ? ", " : "") . $nama;
+                                                $nama = trim((string) ($data2['material_name'] ?? ''));
+                                                $smu = trim((string) ($data2['smu'] ?? ''));
+                                                $qty = is_numeric($data2['qty']) ? (float) $data2['qty'] : 0;
+
+                                                if ($nama === '') {
+                                                    continue;
                                                 }
 
-                                                if ($nama) {
-                                                    $summary_key = $nama . '|' . $smu;
-                                                    if (!isset($material_summary[$summary_key])) {
-                                                        $material_summary[$summary_key] = array(
-                                                            'material' => $nama,
-                                                            'qty' => 0,
-                                                            'uom' => $smu
-                                                        );
-                                                    }
-                                                    $material_summary[$summary_key]['qty'] += $data2['qty'];
+                                                $material[$kunci] = isset($material[$kunci]) ? $material[$kunci] . ", " . $nama : $nama;
+                                                $jmlh[$kunci] = ($jmlh[$kunci] ?? 0) + $qty;
+                                                $satuan[$kunci] = $smu;
+
+                                                $summary_key = $nama . '|' . $smu;
+                                                if (!isset($material_summary[$summary_key])) {
+                                                    $material_summary[$summary_key] = array(
+                                                        'material' => $nama,
+                                                        'qty' => 0,
+                                                        'uom' => $smu
+                                                    );
                                                 }
+                                                $material_summary[$summary_key]['qty'] += $qty;
                                             }
-                                            
-                                            $total_time = 0;                                            
-                                            $perintah3 = mysqli_query($koneksi3, "SELECT DISTINCT wo, job, date(date) as date, time, person, note, proseske,
+
+                                            $total_time = 0;
+                                            $perintah3 = mysqli_query($koneksi3, "SELECT DISTINCT wo, job, DATE(date) AS date, time, person, note, proseske,
                                                                                   CONCAT(wo, job, proseske) AS kunci  
                                                                                   FROM job 
-                                                                                  WHERE wo='$idwo' AND proseske = '$proseske_val'");
+                                                                                  WHERE wo='$idwo_sql' AND proseske = '$proseske_sql'
+                                                                                  ORDER BY " . JOB_ORDER_SQL . ", date ASC");
                                             while($data3 = mysqli_fetch_array($perintah3)){
                                                 $job = $data3['job'];
-                                                $time = $data3['time'];
+                                                $time = (float) $data3['time'];
                                                 $kunci = $data3['kunci'];
                                                 $total_time += $time;
                                                 ?>
                                                 <tr>
-                                                    <td><?php if($job=='Dimensi Luka'){ echo $data3['note'];} elseif($job=='Skiving') {echo $remark;}?></td>
-                                                    <td><?php echo $data3['date']; ?></td>
-                                                    <td><?php if ($time==0){echo "<s>".$job."</s>";} else{echo $job;} ?></td>
-                                                    <td><?php echo $material[$kunci] ?? '-'; ?></td>
-                                                    <td><?php echo ($jmlh[$kunci] ?? 0) . " " . ($satuan[$kunci] ?? ""); ?> </td>
-                                                    <td><?php echo $data3['time']; ?></td>
-                                                    <td><?php echo $data3['person']; ?></td>
+                                                    <td><?php if($job=='Dimensi Luka'){ echo h($data3['note']); } elseif($job=='Skiving') { echo h($remark); } ?></td>
+                                                    <td><?php echo h($data3['date']); ?></td>
+                                                    <td><?php if ($time == 0){ echo "<s>".h($job)."</s>"; } else { echo h($job); } ?></td>
+                                                    <td><?php echo h($material[$kunci] ?? '-'); ?></td>
+                                                    <td><?php echo h(($jmlh[$kunci] ?? 0) . " " . ($satuan[$kunci] ?? "")); ?></td>
+                                                    <td><?php echo h($data3['time']); ?></td>
+                                                    <td><?php echo h($data3['person']); ?></td>
                                                 </tr>  
                                             <?php    
                                             }
@@ -262,22 +261,15 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php 
-                                    $has_material = false;
-                                    foreach ($material_summary as $value): 
-                                        if (trim($value['material']) !== ''): 
-                                            $has_material = true;
-                                    ?>
+                                    <?php if (count($material_summary) > 0): ?>
+                                        <?php foreach ($material_summary as $value): ?>
                                             <tr>
-                                                <td><?php echo htmlspecialchars($value['material']); ?></td>
-                                                <td><?php echo htmlspecialchars($value['qty']); ?></td>
-                                                <td><?php echo htmlspecialchars($value['uom'] ?? "-"); ?></td>
+                                                <td><?php echo h($value['material']); ?></td>
+                                                <td><?php echo h($value['qty']); ?></td>
+                                                <td><?php echo h($value['uom']); ?></td>
                                             </tr>
-                                    <?php 
-                                        endif; 
-                                    endforeach; 
-                                    if(!$has_material):
-                                    ?>
+                                        <?php endforeach; ?>
+                                    <?php else: ?>
                                         <tr>
                                             <td colspan="3" style="text-align: center; color: #999;">No material used</td>
                                         </tr>
@@ -293,7 +285,7 @@
                         <div class="col-xs-12">
                           <a
                             class="btn btn-default"
-                            href="<?php echo htmlspecialchars($pdfUrl, ENT_QUOTES, 'UTF-8'); ?>"
+                            href="<?php echo h($pdfUrl); ?>"
                             target="_blank"
                             rel="noopener"
                           >
