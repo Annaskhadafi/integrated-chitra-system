@@ -21,45 +21,6 @@ function repair_jobcard_pdf_h($value)
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
-function repair_jobcard_pdf_fetch_one($connection, $sql, $types = '', $params = array())
-{
-    $stmt = mysqli_prepare($connection, $sql);
-    if ($types !== '') {
-        $refs = array();
-        foreach ($params as $key => $value) {
-            $refs[$key] = &$params[$key];
-        }
-        mysqli_stmt_bind_param($stmt, $types, ...$refs);
-    }
-    mysqli_stmt_execute($stmt);
-    $result = mysqli_stmt_get_result($stmt);
-    $row = $result ? mysqli_fetch_assoc($result) : null;
-    mysqli_stmt_close($stmt);
-
-    return $row;
-}
-
-function repair_jobcard_pdf_fetch_all($connection, $sql, $types = '', $params = array())
-{
-    $stmt = mysqli_prepare($connection, $sql);
-    if ($types !== '') {
-        $refs = array();
-        foreach ($params as $key => $value) {
-            $refs[$key] = &$params[$key];
-        }
-        mysqli_stmt_bind_param($stmt, $types, ...$refs);
-    }
-    mysqli_stmt_execute($stmt);
-    $result = mysqli_stmt_get_result($stmt);
-    $rows = array();
-    while ($result && ($row = mysqli_fetch_assoc($result))) {
-        $rows[] = $row;
-    }
-    mysqli_stmt_close($stmt);
-
-    return $rows;
-}
-
 function repair_jobcard_pdf_filename($workOrder)
 {
     $parts = array(
@@ -89,12 +50,8 @@ if ($idwo === '') {
     exit;
 }
 
-$workOrder = repair_jobcard_pdf_fetch_one(
-    $koneksi3,
-    'SELECT * FROM work_order WHERE id_wo = ? LIMIT 1',
-    's',
-    array($idwo)
-);
+$found = jobcard_query($koneksi3, 'SELECT * FROM work_order WHERE id_wo = ? LIMIT 1', array($idwo));
+$workOrder = $found[0] ?? null;
 
 if (!$workOrder) {
     http_response_code(404);
@@ -103,96 +60,9 @@ if (!$workOrder) {
 }
 
 $remark = $workOrder['remark'] ?? '';
-$progressDateRow = repair_jobcard_pdf_fetch_one(
-    $koneksi3,
-    "SELECT DATE(date) AS date FROM job WHERE wo = ? AND job = 'Skiving' ORDER BY date ASC LIMIT 1",
-    's',
-    array($idwo)
-);
-$finishDateRow = repair_jobcard_pdf_fetch_one(
-    $koneksi3,
-    "SELECT DATE(date) AS date FROM job WHERE wo = ? AND job = 'Painting' ORDER BY date DESC LIMIT 1",
-    's',
-    array($idwo)
-);
-
-$processRows = repair_jobcard_pdf_fetch_all(
-    $koneksi3,
-    'SELECT DISTINCT proseske FROM job WHERE wo = ? ORDER BY proseske ASC',
-    's',
-    array($idwo)
-);
-
-$processes = array();
-$materialSummary = array();
-
-foreach ($processRows as $processRow) {
-    $processNo = $processRow['proseske'];
-    $jobMaterialRows = repair_jobcard_pdf_fetch_all(
-        $koneksi3,
-        "SELECT
-            a.wo,
-            a.job,
-            b.material_name,
-            b.smu,
-            DATE(a.date) AS date,
-            a.time,
-            a.person,
-            a.note,
-            a.qty,
-            a.proseske,
-            CONCAT(a.wo, a.job, a.proseske) AS kunci
-        FROM job a
-        LEFT JOIN material_stock b ON a.material = b.id_matstock
-        WHERE a.wo = ? AND a.proseske = ?
-        ORDER BY " . JOB_ORDER_SQL . ", a.date ASC",
-        'ss',
-        array($idwo, $processNo)
-    );
-
-    $jobs = array();
-    $materialsByJob = array();
-    $qtyByJob = array();
-    $uomByJob = array();
-
-    foreach ($jobMaterialRows as $row) {
-        $key = $row['kunci'];
-        if (!isset($jobs[$key])) {
-            $jobs[$key] = $row;
-            $materialsByJob[$key] = '';
-            $qtyByJob[$key] = 0;
-            $uomByJob[$key] = '';
-        }
-
-        $materialName = trim((string) ($row['material_name'] ?? ''));
-        $uom = trim((string) ($row['smu'] ?? ''));
-        $qty = is_numeric($row['qty'] ?? null) ? (float) $row['qty'] : 0;
-
-        if ($materialName !== '') {
-            $materialsByJob[$key] .= ($materialsByJob[$key] !== '' ? ', ' : '') . $materialName;
-            $qtyByJob[$key] += $qty;
-            $uomByJob[$key] = $uom;
-
-            $summaryKey = $materialName . '|' . $uom;
-            if (!isset($materialSummary[$summaryKey])) {
-                $materialSummary[$summaryKey] = array(
-                    'material' => $materialName,
-                    'qty' => 0,
-                    'uom' => $uom
-                );
-            }
-            $materialSummary[$summaryKey]['qty'] += $qty;
-        }
-    }
-
-    $processes[] = array(
-        'proseske' => $processNo,
-        'jobs' => array_values($jobs),
-        'materialsByJob' => $materialsByJob,
-        'qtyByJob' => $qtyByJob,
-        'uomByJob' => $uomByJob
-    );
-}
+$data = jobcard_data($koneksi3, $idwo);
+$processes = $data['processes'];
+$materialSummary = $data['summary'];
 
 $logoDataUri = '';
 $logoPdfPath = __DIR__ . '/images/cp_logo_pdf.jpg';
@@ -245,7 +115,7 @@ ob_start();
         .process-table,
         .material-table { width: 100%; border-collapse: collapse; background: #fff; }
 
-        .process-table { margin-bottom: 60px; }
+        .process-table { margin-bottom: 24px; }
         .material-table { margin-bottom: 20px; }
 
         .process-table th,
@@ -353,11 +223,11 @@ ob_start();
                     </tr>
                     <tr>
                         <td class="label">Progress Date</td>
-                        <td>: <?php echo repair_jobcard_pdf_h($progressDateRow['date'] ?? ''); ?></td>
+                        <td>: <?php echo repair_jobcard_pdf_h($data['progress_date']); ?></td>
                     </tr>
                     <tr>
                         <td class="label">Finish Date</td>
-                        <td>: <?php echo repair_jobcard_pdf_h($finishDateRow['date'] ?? ''); ?></td>
+                        <td>: <?php echo repair_jobcard_pdf_h($data['finish_date']); ?></td>
                     </tr>
                     <tr>
                         <td class="label">Injury</td>
@@ -368,27 +238,26 @@ ob_start();
         </tr>
     </table>
 
-    <?php foreach ($processes as $process): ?>
+    <?php foreach ($processes as $processNo => $jobs): ?>
         <?php $totalTime = 0; ?>
         <table class="process-table">
             <thead>
                 <tr class="process-title">
-                    <th colspan="7">Process #<?php echo repair_jobcard_pdf_h($process['proseske']); ?></th>
+                    <th colspan="7">Process #<?php echo repair_jobcard_pdf_h($processNo); ?></th>
                 </tr>
                 <tr>
                     <th style="width: 15%;">Injuries</th>
                     <th style="width: 12%;">Date</th>
                     <th style="width: 15%;">Process</th>
-                    <th style="width: 25%;">Material</th>
+                    <th style="width: 21%;">Material</th>
                     <th style="width: 10%;">Qty</th>
                     <th style="width: 13%;">Duration (Min)</th>
-                    <th style="width: 10%;">Manpower</th>
+                    <th style="width: 14%;">Manpower</th>
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($process['jobs'] as $job): ?>
+                <?php foreach ($jobs as $job): ?>
                     <?php
-                        $key = $job['kunci'];
                         $jobName = $job['job'] ?? '';
                         $time = is_numeric($job['time'] ?? null) ? (float) $job['time'] : 0;
                         $totalTime += $time;
@@ -398,14 +267,10 @@ ob_start();
                         } elseif ($jobName === 'Skiving') {
                             $injury = $remark;
                         }
-                        $materialName = $process['materialsByJob'][$key] !== '' ? $process['materialsByJob'][$key] : '-';
-                        $qty = $process['qtyByJob'][$key] ?? 0;
-                        $uom = $process['uomByJob'][$key] ?? '';
-                        $qtyText = $qty . ($uom !== '' ? ' ' . $uom : '');
                     ?>
                     <tr>
                         <td><?php echo repair_jobcard_pdf_h($injury); ?></td>
-                        <td><?php echo repair_jobcard_pdf_h($job['date'] ?? ''); ?></td>
+                        <td><?php echo repair_jobcard_pdf_h($job['tanggal']); ?></td>
                         <td>
                             <?php if ($time == 0): ?>
                                 <span class="is-struck"><?php echo repair_jobcard_pdf_h($jobName); ?></span>
@@ -413,8 +278,8 @@ ob_start();
                                 <?php echo repair_jobcard_pdf_h($jobName); ?>
                             <?php endif; ?>
                         </td>
-                        <td><?php echo repair_jobcard_pdf_h($materialName); ?></td>
-                        <td><?php echo repair_jobcard_pdf_h($qtyText); ?></td>
+                        <td><?php echo repair_jobcard_pdf_h($job['material_text']); ?></td>
+                        <td><?php echo repair_jobcard_pdf_h($job['qty_text']); ?></td>
                         <td><?php echo repair_jobcard_pdf_h($job['time'] ?? ''); ?></td>
                         <td><?php echo repair_jobcard_pdf_h($job['person'] ?? ''); ?></td>
                     </tr>
